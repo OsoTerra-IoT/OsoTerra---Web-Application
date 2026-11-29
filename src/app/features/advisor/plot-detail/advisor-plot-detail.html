@@ -75,7 +75,7 @@
     >
     <mat-tab [label]="'plots.history' | translate"
       ><section class="surface tab-content">
-        <app-trend-chart [series]="series()" /></section
+        <app-plot-history [plot]="plot" [readings]="data.readings(plot.id)" /></section
     ></mat-tab>
     <mat-tab [label]="'nav.alerts' | translate"
       ><section class="surface tab-content">
