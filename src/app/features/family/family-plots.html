@@ -1,0 +1,47 @@
+<header class="page-header">
+  <div>
+    <h1>{{ 'nav.familyPlots' | translate }}</h1>
+    <p class="muted">{{ 'family.plotsHint' | translate }}</p>
+    @if (family.sharingFarmers().length) {
+      <p class="muted">
+        {{ 'family.sharedBy' | translate: { names: family.sharingFarmers().join(', ') } }}
+      </p>
+    }
+  </div>
+</header>
+<app-received-invitations />
+@if (family.sharedFailed()) {
+  <p role="alert" class="form-error">{{ 'family.loadFailed' | translate }}</p>
+}
+<div class="plot-grid family-plot-grid">
+  @for (entry of family.sharedPlots(); track entry.plot.id) {
+    <article class="plot-card">
+      <div class="plot-card-top">
+        <span class="crop-tag">{{ data.crop(entry.plot).nameKey | translate }}</span
+        ><mat-icon aria-hidden="true">visibility</mat-icon>
+      </div>
+      <h3>
+        <a [routerLink]="['/app/family-plots', entry.plot.id]">{{ entry.plot.name }}</a>
+      </h3>
+      <p class="muted">
+        {{ locale.number(entry.plot.areaHectares) }} {{ 'units.hectares' | translate }}
+      </p>
+      <app-salinity-status [crop]="data.crop(entry.plot)" [reading]="entry.readings.at(-1)" />
+      <div class="plot-card-footer">
+        <span><mat-icon aria-hidden="true">lock</mat-icon>{{ 'family.readOnly' | translate }}</span
+        ><a
+          [routerLink]="['/app/family-plots', entry.plot.id]"
+          [attr.aria-label]="'plots.viewNamed' | translate: { name: entry.plot.name }"
+          ><mat-icon>arrow_forward</mat-icon></a
+        >
+      </div>
+    </article>
+  } @empty {
+    @if (!family.sharedLoading()) {
+      <div class="empty-state">
+        <mat-icon aria-hidden="true">family_restroom</mat-icon>
+        <p>{{ 'family.noSharedPlots' | translate }}</p>
+      </div>
+    }
+  }
+</div>

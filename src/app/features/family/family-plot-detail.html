@@ -1,0 +1,61 @@
+@if (entry(); as entry) {
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ 'nav.familyPlots' | translate }}</p>
+      <h1>{{ entry.plot.name }}</h1>
+      <p class="muted">
+        {{ data.crop(entry.plot).nameKey | translate }} ·
+        {{ locale.number(entry.plot.areaHectares) }} {{ 'units.hectares' | translate }}
+      </p>
+    </div>
+    <p class="status-pill read-only-badge">
+      <mat-icon aria-hidden="true">lock</mat-icon>{{ 'family.readOnly' | translate }}
+    </p>
+  </header>
+  <p class="muted">{{ 'family.readOnlyHint' | translate }}</p>
+  <mat-tab-group animationDuration="0ms">
+    <mat-tab [label]="'plots.currentStatus' | translate"
+      ><section class="surface tab-content">
+        <h2>{{ 'metrics.salinity' | translate }}</h2>
+        <app-salinity-status [crop]="data.crop(entry.plot)" [reading]="entry.readings.at(-1)" />
+        @if (entry.readings.at(-1); as value) {
+          <dl class="definition-grid">
+            <dt>{{ 'metrics.moisture' | translate }}</dt>
+            <dd>{{ locale.number(value.moisturePercent) }} {{ 'units.percent' | translate }}</dd>
+            <dt>{{ 'metrics.temperature' | translate }}</dt>
+            <dd>{{ locale.number(value.temperatureCelsius) }} {{ 'units.celsius' | translate }}</dd>
+            <dt>{{ 'common.updated' | translate }}</dt>
+            <dd>{{ locale.date(value.recordedAt) }}</dd>
+          </dl>
+        }
+      </section></mat-tab
+    >
+    <mat-tab [label]="'plots.history' | translate"
+      ><section class="surface tab-content">
+        <app-plot-history [plot]="entry.plot" [readings]="entry.readings" /></section
+    ></mat-tab>
+    <mat-tab [label]="'nav.alerts' | translate"
+      ><section class="surface tab-content">
+        <h2>{{ 'advisor.plotAlerts' | translate }}</h2>
+        @for (alert of entry.alerts; track alert.id) {
+          <div class="list-row family-alert">
+            <app-level-pill [severity]="alert.severity" /><span>{{
+              'alertStatus.' + alert.status | translate
+            }}</span
+            ><span class="muted">{{ locale.date(alert.createdAt) }}</span
+            ><span class="muted"
+              >{{ locale.ece(alert.conductivityDsM) }} {{ 'units.dsM' | translate }}</span
+            >
+          </div>
+        } @empty {
+          <p>{{ 'alerts.none' | translate }}</p>
+        }
+      </section></mat-tab
+    >
+  </mat-tab-group>
+} @else if (family.sharedLoading()) {
+  <p role="status" class="muted">{{ 'family.loading' | translate }}</p>
+} @else {
+  <h1>{{ 'plots.notFound' | translate }}</h1>
+  <a routerLink="/app/family-plots">{{ 'common.back' | translate }}</a>
+}

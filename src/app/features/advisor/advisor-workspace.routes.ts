@@ -31,6 +31,11 @@ export const ADVISOR_WORKSPACE_ROUTES: Routes = [
   },
   { path: 'advisor', loadChildren: () => import('./advisor.routes').then((m) => m.ADVISOR_ROUTES) },
   {
+    path: 'family-plots',
+    data: { breadcrumb: 'nav.familyPlots' },
+    loadChildren: () => import('../family/family.routes').then((m) => m.FAMILY_ROUTES),
+  },
+  {
     path: 'subscription',
     data: { breadcrumb: 'nav.subscription' },
     loadComponent: () =>
