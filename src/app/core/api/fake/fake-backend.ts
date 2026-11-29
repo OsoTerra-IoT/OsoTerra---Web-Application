@@ -107,6 +107,7 @@ export class FakeBackend {
     ['POST', /^\/plot-reports$/, (request) => this.generateReport(request)],
     ['GET', /^\/plot-reports$/, (request) => this.reportsOf(request)],
     ['GET', /^\/plot-reports\/(\d+)\/export$/, (r, m) => this.exportReport(r, +m[1])],
+    ['GET', /^\/plot-comparisons$/, (request) => this.comparePlots(request)],
   ];
 
   constructor(
@@ -515,6 +516,32 @@ export class FakeBackend {
     };
     this.db.reports.push(report);
     return created(report);
+  }
+
+  /** Mirrors the Backend's PlotComparisonController: 2 to 4 readable plots, ECe per day range. */
+  private comparePlots(request: FakeRequest): FakeResponse {
+    const plotIds = request.params.getAll('plotIds').map(Number);
+    const start = request.params.get('periodStart') ?? '';
+    const end = request.params.get('periodEnd') ?? '';
+    if (plotIds.length < 2 || plotIds.length > 4)
+      throw new HttpFailure(400, 'A comparison requires between 2 and 4 plots');
+    return ok(
+      plotIds.map((plotId) => {
+        const plot = this.readablePlot(request, plotId);
+        const points = this.db.readings
+          .filter((reading) => reading.plotId === plot.id)
+          .filter((reading) => {
+            const day = reading.capturedAt.slice(0, 10);
+            return day >= start && day <= end;
+          })
+          .sort((a, b) => a.capturedAt.localeCompare(b.capturedAt))
+          .map((reading) => ({
+            capturedAt: reading.capturedAt,
+            compensatedConductivityDsM: reading.compensatedConductivityDsM,
+          }));
+        return { plotId: plot.id, plotName: plot.name, points };
+      }),
+    );
   }
 
   private reportsOf(request: FakeRequest): FakeResponse {
