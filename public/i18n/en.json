@@ -50,7 +50,9 @@
     "subscription": "Subscription",
     "settings": "Settings",
     "collapse": "Collapse menu",
-    "expand": "Expand menu"
+    "expand": "Expand menu",
+    "myFamily": "My family",
+    "familyPlots": "My family's plots"
   },
   "auth": {
     "headline": "Know your soil. Protect your next harvest.",
@@ -242,7 +244,11 @@
     "start": "Period start",
     "latest": "Latest reading",
     "table": "View data table",
-    "value": "Value"
+    "value": "Value",
+    "accessibleWithRain": "Historical readings with each day's rain as bars (right axis, in mm). Equivalent data tables follow the chart.",
+    "trendLine": "Salinity trend",
+    "rain": "Rain of the day (mm)",
+    "rainTable": "Daily rain at the plot (mm)"
   },
   "alerts": {
     "acknowledgedAnnouncement": "Alert marked as handled.",
@@ -354,7 +360,11 @@
     "noActions": "No corrective actions recorded.",
     "noCalibrationRecords": "No calibrations recorded yet. Record the first one with the form above.",
     "calibrationSaved": "Calibration recorded.",
-    "alertSummary": "Active alerts by severity"
+    "alertSummary": "Active alerts by severity",
+    "clearFilters": "Clear filters",
+    "sortBy": "Sort by",
+    "sortRisk": "Salinity: highest first",
+    "sortName": "Plot name"
   },
   "comparison": {
     "hint": "Select 2 to 4 plots to compare their measurements over the same period.",
@@ -570,5 +580,60 @@
     "autoTag": "Automatic wash",
     "flushNote": "Automatic wash with pump {{used}}/{{max}}, {{seconds}} s.",
     "exhaustedNote": "Washes used up: a person must act."
+  },
+  "trend": {
+    "title": "Salinity trend",
+    "ascending": "Going up.",
+    "stable": "Stable.",
+    "descending": "Going down.",
+    "detail": "It changes {{change}} dS/m per week, based on {{count}} readings in the period.",
+    "insufficient": "There is not enough data yet for a reliable trend: {{count}} valid readings so far, and at least {{required}} are needed."
+  },
+  "weather": {
+    "unavailable": "We could not get the weather information. The readings are still shown, without the rain.",
+    "noCoordinates": "This plot has no location saved, so the rain is not shown.",
+    "loading": "Looking up the rain for these days…",
+    "source": "Daily rain from Open-Meteo for the plot's location."
+  },
+  "family": {
+    "hint": "Invite someone from your family to see your plots, their readings and alerts. They can only look; they cannot change anything.",
+    "inviteTitle": "Invite a family member",
+    "inviteHint": "Type their email. The invitation lasts 7 days.",
+    "email": "Your family member's email",
+    "inviteInvalid": "Type a valid email, for example name@mail.com.",
+    "inviteSelf": "That is your own email. Type your family member's.",
+    "inviteDuplicate": "You already sent an invitation to that email and it is still open.",
+    "inviteSent": "Invitation sent to {{email}}.",
+    "invite": "Send invitation",
+    "inviting": "Sending…",
+    "actionFailed": "We could not finish that. Check your connection and try again.",
+    "loadFailed": "We could not load the family invitations. Check your connection and try again.",
+    "sentTitle": "Invitations sent",
+    "sentOn": "Sent on {{date}}",
+    "expiresOn": "Expires on {{date}}",
+    "expiredOn": "Expired on {{date}}",
+    "noSent": "You have not invited anyone from your family yet.",
+    "revoke": "Remove access",
+    "revokeTitle": "Remove access?",
+    "revokeMessage": "{{email}} will no longer see your plots. If you change your mind, you can send a new invitation.",
+    "receivedTitle": "Invitations for you",
+    "receivedHint": "When you accept, you can see that person's plots without changing them.",
+    "accept": "Accept",
+    "accepted": "You can now see {{name}}'s plots.",
+    "acceptExpired": "The invitation expired. Ask the farmer to send you a new one.",
+    "acceptNotPending": "This invitation is no longer pending.",
+    "acceptForbidden": "This invitation is for another email.",
+    "plotsHint": "Plots your family shared with you. You can only look at them.",
+    "sharedBy": "Shared by: {{names}}",
+    "readOnly": "Read only",
+    "readOnlyHint": "You can see this plot's readings and alerts, but you cannot register or change anything.",
+    "noSharedPlots": "Nobody in your family has shared plots with you yet.",
+    "loading": "Loading your family's plots…"
+  },
+  "familyStatus": {
+    "PENDING": "Pending",
+    "ACCEPTED": "Accepted",
+    "REVOKED": "No access",
+    "EXPIRED": "Expired"
   }
 }

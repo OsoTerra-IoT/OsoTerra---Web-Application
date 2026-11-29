@@ -50,7 +50,9 @@
     "subscription": "Suscripción",
     "settings": "Configuración",
     "collapse": "Contraer menú",
-    "expand": "Expandir menú"
+    "expand": "Expandir menú",
+    "myFamily": "Mi familia",
+    "familyPlots": "Parcelas de mi familia"
   },
   "auth": {
     "headline": "Conoce tu suelo. Protege tu próxima cosecha.",
@@ -242,7 +244,11 @@
     "start": "Inicio del periodo",
     "latest": "Última lectura",
     "table": "Ver tabla de datos",
-    "value": "Valor"
+    "value": "Valor",
+    "accessibleWithRain": "Lecturas históricas con la lluvia de cada día en barras (eje derecho, en mm). Las tablas de datos equivalentes están después de la gráfica.",
+    "trendLine": "Tendencia de salinidad",
+    "rain": "Lluvia del día (mm)",
+    "rainTable": "Lluvia de cada día en la parcela (mm)"
   },
   "alerts": {
     "acknowledgedAnnouncement": "Alerta marcada como atendida.",
@@ -354,7 +360,11 @@
     "noActions": "Sin acciones correctivas registradas.",
     "noCalibrationRecords": "Todavía no hay calibraciones registradas. Registra la primera con el formulario de arriba.",
     "calibrationSaved": "Calibración registrada.",
-    "trendCaption": "Tendencia de las tres parcelas que requieren atención primero"
+    "trendCaption": "Tendencia de las tres parcelas que requieren atención primero",
+    "clearFilters": "Quitar filtros",
+    "sortBy": "Ordenar por",
+    "sortRisk": "Salinidad: más alta primero",
+    "sortName": "Nombre de la parcela"
   },
   "comparison": {
     "hint": "Selecciona de 2 a 4 parcelas para comparar sus mediciones en el mismo periodo.",
@@ -570,5 +580,60 @@
     "autoTag": "Lavado automático",
     "flushNote": "Lavado automático con bomba {{used}}/{{max}}, {{seconds}} s.",
     "exhaustedNote": "Lavados agotados: una persona debe actuar."
+  },
+  "trend": {
+    "title": "Tendencia de la salinidad",
+    "ascending": "Subiendo.",
+    "stable": "Estable.",
+    "descending": "Bajando.",
+    "detail": "Cambia {{change}} dS/m por semana, según {{count}} lecturas del periodo.",
+    "insufficient": "Aún no hay datos suficientes para una tendencia confiable: hay {{count}} lecturas válidas y se necesitan al menos {{required}}."
+  },
+  "weather": {
+    "unavailable": "No pudimos obtener la información del clima. Las lecturas se muestran igual, pero sin la lluvia.",
+    "noCoordinates": "Esta parcela no tiene ubicación registrada, por eso no mostramos la lluvia.",
+    "loading": "Buscando la lluvia de estos días…",
+    "source": "Lluvia diaria de Open-Meteo para la ubicación de la parcela."
+  },
+  "family": {
+    "hint": "Invita a alguien de tu familia para que vea tus parcelas, sus lecturas y alertas. Solo podrá mirar; no podrá cambiar nada.",
+    "inviteTitle": "Invitar a un familiar",
+    "inviteHint": "Escribe su correo. La invitación dura 7 días.",
+    "email": "Correo de tu familiar",
+    "inviteInvalid": "Escribe un correo válido, por ejemplo nombre@correo.com.",
+    "inviteSelf": "Ese es tu propio correo. Escribe el de tu familiar.",
+    "inviteDuplicate": "Ya enviaste una invitación a ese correo y sigue vigente.",
+    "inviteSent": "Invitación enviada a {{email}}.",
+    "invite": "Enviar invitación",
+    "inviting": "Enviando…",
+    "actionFailed": "No pudimos completar la acción. Revisa tu conexión e inténtalo de nuevo.",
+    "loadFailed": "No pudimos cargar las invitaciones de familia. Revisa tu conexión e inténtalo de nuevo.",
+    "sentTitle": "Invitaciones enviadas",
+    "sentOn": "Enviada el {{date}}",
+    "expiresOn": "Vence el {{date}}",
+    "expiredOn": "Venció el {{date}}",
+    "noSent": "Todavía no invitaste a nadie de tu familia.",
+    "revoke": "Quitar acceso",
+    "revokeTitle": "¿Quitar el acceso?",
+    "revokeMessage": "{{email}} ya no podrá ver tus parcelas. Si cambias de idea, puedes enviarle una nueva invitación.",
+    "receivedTitle": "Invitaciones para ti",
+    "receivedHint": "Al aceptar, podrás ver las parcelas de esa persona sin poder cambiarlas.",
+    "accept": "Aceptar",
+    "accepted": "Ahora puedes ver las parcelas de {{name}}.",
+    "acceptExpired": "La invitación venció. Pide al productor que te envíe una nueva.",
+    "acceptNotPending": "Esta invitación ya no está pendiente.",
+    "acceptForbidden": "Esta invitación es para otro correo.",
+    "plotsHint": "Parcelas que tu familia compartió contigo. Solo puedes mirarlas.",
+    "sharedBy": "Compartidas por: {{names}}",
+    "readOnly": "Solo lectura",
+    "readOnlyHint": "Puedes ver las lecturas y alertas de esta parcela, pero no registrar ni cambiar nada.",
+    "noSharedPlots": "Nadie de tu familia compartió parcelas contigo todavía.",
+    "loading": "Cargando las parcelas de tu familia…"
+  },
+  "familyStatus": {
+    "PENDING": "Pendiente",
+    "ACCEPTED": "Aceptada",
+    "REVOKED": "Sin acceso",
+    "EXPIRED": "Vencida"
   }
 }
