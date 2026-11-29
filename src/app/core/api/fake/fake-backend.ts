@@ -3,6 +3,7 @@ import {
   ApiCorrectiveActionType,
   ApiError,
   DeviceResource,
+  FamilyInvitationResource,
   FarmResource,
   PlotResource,
   RegisterCalibrationRecordResource,
@@ -16,9 +17,11 @@ import {
   UserAccountResource,
 } from '../api.types';
 import {
+  FAMILY_INVITATION_DAYS,
   FakeAccount,
   FakeAdvisoryLink,
   FakeDatabase,
+  FakeFamilyInvitation,
   localDate,
   localDateTime,
 } from './fake-database';
@@ -75,6 +78,15 @@ export class FakeBackend {
     ['POST', /^\/advisory-links$/, (request) => this.requestLink(request)],
     ['GET', /^\/advisory-links\/mine$/, (request) => this.myLinks(request)],
     ['POST', /^\/advisory-links\/(\d+)\/(acceptance|revocation)$/, (r, m) => this.answerLink(r, m)],
+    ['POST', /^\/family-invitations$/, (request) => this.inviteFamily(request)],
+    ['GET', /^\/family-invitations$/, (request) => this.familyInvitationsOf(request)],
+    [
+      'POST',
+      /^\/family-invitations\/(\d+)\/acceptance$/,
+      (r, m) => this.acceptFamilyInvitation(r, +m[1]),
+    ],
+    ['DELETE', /^\/family-invitations\/(\d+)$/, (r, m) => this.revokeFamilyInvitation(r, +m[1])],
+    ['GET', /^\/shared-plots$/, (request) => this.sharedPlots(request)],
     ['GET', /^\/subscription-plans$/, () => ok(this.db.plans)],
     ['GET', /^\/subscriptions\/mine$/, (request) => this.mySubscriptions(request)],
     ['POST', /^\/subscriptions$/, (request) => this.subscribe(request)],
@@ -115,7 +127,14 @@ export class FakeBackend {
     private readonly clock: () => number = () => Date.now(),
   ) {}
 
+  /**
+   * True while a GET is answered: family members who accepted an invitation may read the
+   * farmer's plots, readings and alerts, but never change them.
+   */
+  private readOnly = false;
+
   handle(request: FakeRequest): FakeResponse {
+    this.readOnly = request.method === 'GET';
     try {
       for (const [method, pattern, handler] of this.routes) {
         const match = request.path.match(pattern);
@@ -297,6 +316,116 @@ export class FakeBackend {
       farmerName: `${farmer?.firstName ?? ''} ${farmer?.lastName ?? ''}`.trim(),
       farmerEmail: farmer?.email ?? '',
     };
+  }
+
+  // Family access (US14)
+  /** A farmer invites a family member by email; the invitation is open for seven days. */
+  private inviteFamily(request: FakeRequest): FakeResponse {
+    const caller = this.caller(request);
+    if (caller.role !== 'FARMER')
+      throw new HttpFailure(403, 'Only a farmer can invite a family member');
+    const email = this.email(this.body<{ inviteeEmail?: string }>(request).inviteeEmail);
+    if (!email)
+      throw new HttpFailure(400, 'The request has invalid fields', {
+        inviteeEmail: 'must be a well-formed email address',
+      });
+    if (email === caller.email) throw new HttpFailure(400, 'You cannot invite yourself');
+    if (
+      this.db.familyInvitations.some(
+        (item) =>
+          item.farmerId === caller.id &&
+          item.inviteeEmail === email &&
+          ['PENDING', 'ACCEPTED'].includes(this.familyStatus(item)),
+      )
+    )
+      throw new HttpFailure(409, 'This email already has an open invitation');
+    const createdAt = new Date(this.clock());
+    const invitation: FakeFamilyInvitation = {
+      id: this.db.nextId('familyInvitations'),
+      farmerId: caller.id,
+      inviteeEmail: email,
+      status: 'PENDING',
+      createdAt: localDateTime(createdAt),
+      expiresAt: localDateTime(new Date(createdAt.getTime() + FAMILY_INVITATION_DAYS * 86_400_000)),
+    };
+    this.db.familyInvitations.push(invitation);
+    return created(this.familyResource(invitation));
+  }
+
+  /** Sent as farmer and received at the caller's email, newest first. */
+  private familyInvitationsOf(request: FakeRequest): FakeResponse {
+    const caller = this.caller(request);
+    return ok(
+      this.db.familyInvitations
+        .filter((item) => item.farmerId === caller.id || item.inviteeEmail === caller.email)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id)
+        .map((item) => this.familyResource(item)),
+    );
+  }
+
+  private acceptFamilyInvitation(request: FakeRequest, id: number): FakeResponse {
+    const caller = this.caller(request);
+    const invitation = this.familyInvitation(id);
+    if (invitation.inviteeEmail !== caller.email)
+      throw new HttpFailure(403, 'Only the invited person can accept this invitation');
+    const status = this.familyStatus(invitation);
+    if (status === 'EXPIRED') {
+      invitation.status = 'EXPIRED';
+      throw new HttpFailure(410, 'La invitación venció. Pide al productor que te envíe una nueva.');
+    }
+    if (status !== 'PENDING')
+      throw new HttpFailure(409, 'Only a pending invitation can be accepted');
+    invitation.status = 'ACCEPTED';
+    return ok(this.familyResource(invitation));
+  }
+
+  private revokeFamilyInvitation(request: FakeRequest, id: number): FakeResponse {
+    const caller = this.caller(request);
+    const invitation = this.familyInvitation(id);
+    if (invitation.farmerId !== caller.id)
+      throw new HttpFailure(403, 'Only the farmer who sent the invitation can revoke it');
+    if (invitation.status === 'REVOKED')
+      throw new HttpFailure(409, 'The invitation is already revoked');
+    invitation.status = 'REVOKED';
+    return { status: 204, body: null };
+  }
+
+  /** Plots of every farmer whose invitation the caller accepted. */
+  private sharedPlots(request: FakeRequest): FakeResponse {
+    const caller = this.caller(request);
+    const owners = this.sharingFarmersOf(caller);
+    const farmIds = this.db.farms
+      .filter((farm) => owners.includes(farm.ownerId))
+      .map((farm) => farm.id);
+    return ok(this.db.plots.filter((plot) => plot.active && farmIds.includes(plot.farmId)));
+  }
+
+  private familyInvitation(id: number): FakeFamilyInvitation {
+    const invitation = this.db.familyInvitations.find((item) => item.id === id);
+    if (!invitation) throw new HttpFailure(404, `Family invitation not found for id ${id}`);
+    return invitation;
+  }
+
+  /** A pending invitation past its expiry date is expired. */
+  private familyStatus(invitation: FakeFamilyInvitation): FakeFamilyInvitation['status'] {
+    return invitation.status === 'PENDING' && invitation.expiresAt <= this.now()
+      ? 'EXPIRED'
+      : invitation.status;
+  }
+
+  private familyResource(invitation: FakeFamilyInvitation): FamilyInvitationResource {
+    const farmer = this.db.accounts.find((account) => account.id === invitation.farmerId);
+    return {
+      ...invitation,
+      status: this.familyStatus(invitation),
+      farmerName: `${farmer?.firstName ?? ''} ${farmer?.lastName ?? ''}`.trim(),
+    };
+  }
+
+  private sharingFarmersOf(caller: FakeAccount): number[] {
+    return this.db.familyInvitations
+      .filter((item) => item.inviteeEmail === caller.email && item.status === 'ACCEPTED')
+      .map((item) => item.farmerId);
   }
 
   // Subscription and Billing
@@ -654,6 +783,7 @@ export class FakeBackend {
   private canRead(caller: FakeAccount, ownerId: number): boolean {
     return (
       caller.id === ownerId ||
+      (this.readOnly && this.sharingFarmersOf(caller).includes(ownerId)) ||
       (caller.role === 'ADVISOR' &&
         this.db.advisoryLinks.some(
           (link) =>
