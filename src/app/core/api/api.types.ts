@@ -256,6 +256,16 @@ export interface GeneratePlotReportResource {
   periodStart: string;
   periodEnd: string;
 }
+/** One point of a plot's compensated-conductivity series, as `/plot-comparisons` returns it. */
+export interface SeriesPointResource {
+  capturedAt: string;
+  compensatedConductivityDsM: number;
+}
+export interface PlotSeriesResource {
+  plotId: number;
+  plotName: string | null;
+  points: SeriesPointResource[];
+}
 export interface PlotReportResource {
   id: number;
   plotId: number;
