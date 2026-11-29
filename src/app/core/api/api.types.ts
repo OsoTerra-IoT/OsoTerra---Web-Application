@@ -75,6 +75,23 @@ export interface RequestAdvisoryLinkResource {
   farmerEmail: string;
 }
 
+// Family access (US14)
+export type ApiFamilyInvitationStatus = 'PENDING' | 'ACCEPTED' | 'REVOKED' | 'EXPIRED';
+/** A farmer's invitation to a family member, who then reads the farmer's plots. */
+export interface FamilyInvitationResource {
+  id: number;
+  farmerId: number;
+  farmerName: string;
+  inviteeEmail: string;
+  status: ApiFamilyInvitationStatus;
+  createdAt: string;
+  /** Seven days after `createdAt`; a pending invitation past this date is expired. */
+  expiresAt: string;
+}
+export interface CreateFamilyInvitationResource {
+  inviteeEmail: string;
+}
+
 // Subscription and Billing
 export interface SubscriptionPlanResource {
   id: number;
