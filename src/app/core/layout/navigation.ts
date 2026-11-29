@@ -12,6 +12,8 @@ export const NAVIGATION: readonly NavigationItem[] = [
   { path: 'alerts', label: 'nav.alerts', icon: 'notifications_none', roles: both },
   { path: 'devices', label: 'nav.devices', icon: 'sensors', roles: ['Farmer'] },
   { path: 'my-advisor', label: 'nav.myAdvisor', icon: 'support_agent', roles: ['Farmer'] },
+  { path: 'my-family', label: 'nav.myFamily', icon: 'family_restroom', roles: ['Farmer'] },
+  { path: 'family-plots', label: 'nav.familyPlots', icon: 'holiday_village', roles: both },
   { path: 'advisor/compare', label: 'nav.compare', icon: 'compare_arrows', roles: ['Advisor'] },
   { path: 'advisor/reports', label: 'nav.reports', icon: 'description', roles: ['Advisor'] },
   { path: 'advisor/clients', label: 'nav.clients', icon: 'groups', roles: ['Advisor'] },

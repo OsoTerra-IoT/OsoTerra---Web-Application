@@ -672,6 +672,34 @@ small {
     margin: 0;
   }
 }
+/* Plain notice that something is missing but the screen still works (e.g. weather). */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #fcd34d;
+  border-radius: var(--os-radius-md);
+  background: #fffbeb;
+  color: #92400e;
+  mat-icon {
+    flex: none;
+  }
+}
+.trend-summary {
+  margin-top: 1rem;
+  h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+  }
+  p {
+    margin: 0;
+  }
+}
+.rain-table {
+  margin-top: 1rem;
+}
 .link-list {
   list-style: none;
   margin: 0 0 1.5rem;

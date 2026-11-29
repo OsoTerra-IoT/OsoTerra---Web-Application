@@ -63,6 +63,15 @@ Peticiones medidas con la API falsa en `monitoring-requests.spec.ts` (sin contar
 | Asesor (4 parcelas de 2 clientes)            | 24    | 24 (mismas peticiones, menos niveles en cascada) |
 | Activar un sensor (productor con 3 parcelas) | 18    | 6                                                |
 
+## Lluvia y tendencia en el historial
+
+El historial de una parcela (detalle del asesor y parcelas de la familia) muestra la lluvia diaria de
+[Open-Meteo](https://open-meteo.com/) en barras sobre la conductividad, con su propio eje en mm y su
+tabla de datos. La consulta sale de `WeatherApi` con un `HttpClient` propio sobre `HttpBackend`: no pasa
+por los interceptores, así que no lleva el token de OsoSense ni la responde la API falsa. Si Open-Meteo
+no responde, las lecturas se ven igual con un aviso. Con 30 lecturas válidas o más en el periodo se dibuja
+la recta de tendencia y se clasifica como subiendo, estable o bajando; con menos, se avisa que faltan datos.
+
 ## Cómo probar
 
 ```bash
@@ -87,13 +96,17 @@ corre `check:i18n` y `ng build --base-href /<repositorio>/`.
 Solo existen con la API falsa (`--configuration fake-api`, o las pruebas). Contraseña de todos:
 `OsoTerra2026!`.
 
-| Correo | Rol | Notas |
-| --- | --- | --- |
-| `farmer@osoterra.demo` | Productor | Elena Ramos; parcelas Sector Norte y La Quebrada |
-| `farmer2@osoterra.demo` | Productor | Carla Mendoza |
-| `farmer3@osoterra.demo` | Productor | Rosa Quispe; sin asesor, sirve para invitar |
-| `advisor@osoterra.demo` | Asesor | Diego Torres; vinculado a `farmer` y `farmer2` |
-| `advisor2@osoterra.demo` | Asesor | Lucía Vargas; invitación pendiente a `farmer` |
+| Correo                   | Rol       | Notas                                                                                     |
+| ------------------------ | --------- | ----------------------------------------------------------------------------------------- |
+| `farmer@osoterra.demo`   | Productor | Elena Ramos; parcelas Sector Norte y La Quebrada                                          |
+| `farmer2@osoterra.demo`  | Productor | Carla Mendoza                                                                             |
+| `farmer3@osoterra.demo`  | Productor | Rosa Quispe; sin asesor, sirve para invitar                                               |
+| `advisor@osoterra.demo`  | Asesor    | Diego Torres; vinculado a `farmer` y `farmer2`                                            |
+| `advisor2@osoterra.demo` | Asesor    | Lucía Vargas; invitación pendiente a `farmer`                                             |
+| `family@osoterra.demo`   | Productor | Luis Ramos; familiar de `farmer` con invitación aceptada: ve sus parcelas en solo lectura |
+
+En **Mi familia** `farmer` tiene una invitación aceptada (Luis) y otra pendiente (Rosa, `farmer3`).
+`farmer3` también tiene una invitación vencida de `farmer2` (el Backend responde `410`).
 
 Con el Backend real (Railway o local) se usan cuentas creadas con el registro de la app.
 

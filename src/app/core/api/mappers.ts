@@ -4,6 +4,7 @@ import {
   Crop,
   CropReference,
   Device,
+  FamilyInvitation,
   Farm,
   Plot,
   SalinityAlert,
@@ -18,6 +19,7 @@ import {
   CorrectiveActionResource,
   CropResource,
   DeviceResource,
+  FamilyInvitationResource,
   FarmResource,
   PlotResource,
   SalinityAlertResource,
@@ -271,5 +273,22 @@ export function toSubscription(resource: SubscriptionResource): Subscription {
     quotaConsumed: resource.quotaConsumed,
     periodStartDate: resource.periodStartDate,
     periodEndDate: resource.periodEndDate,
+  };
+}
+
+/** A pending invitation past its expiry date is shown as expired, as the Backend answers it. */
+export function toFamilyInvitation(
+  resource: FamilyInvitationResource,
+  now = Date.now(),
+): FamilyInvitation {
+  const expired = resource.status === 'PENDING' && Date.parse(resource.expiresAt) <= now;
+  return {
+    id: toId(resource.id),
+    farmerId: toId(resource.farmerId),
+    farmerName: resource.farmerName,
+    inviteeEmail: resource.inviteeEmail,
+    status: expired ? 'EXPIRED' : resource.status,
+    createdAt: resource.createdAt,
+    expiresAt: resource.expiresAt,
   };
 }

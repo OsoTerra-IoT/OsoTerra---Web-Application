@@ -42,7 +42,18 @@
         <mat-option [value]="item">{{ 'salinity.' + item | translate }}</mat-option>
       }
     </mat-select></mat-form-field
+  ><mat-form-field
+    ><mat-label>{{ 'advisor.sortBy' | translate }}</mat-label
+    ><mat-select [value]="sort()" (selectionChange)="sort.set($event.value)"
+      ><mat-option value="risk">{{ 'advisor.sortRisk' | translate }}</mat-option
+      ><mat-option value="name">{{ 'advisor.sortName' | translate }}</mat-option></mat-select
+    ></mat-form-field
   >
+  @if (filtered()) {
+    <button mat-button type="button" class="clear-filters" (click)="clearFilters()">
+      <mat-icon aria-hidden="true">filter_alt_off</mat-icon>{{ 'advisor.clearFilters' | translate }}
+    </button>
+  }
 </div>
 @for (group of groups(); track group.client.id) {
   <section>
@@ -90,7 +101,15 @@
     </div>
   </section>
 } @empty {
-  <p class="empty-state">
-    {{ (data.plots().length ? 'advisor.noMatches' : 'advisor.noAssignments') | translate }}
-  </p>
+  <div class="empty-state no-matches" role="status">
+    <p>
+      {{ (data.plots().length ? 'advisor.noMatches' : 'advisor.noAssignments') | translate }}
+    </p>
+    @if (data.plots().length && filtered()) {
+      <button mat-stroked-button type="button" (click)="clearFilters()">
+        <mat-icon aria-hidden="true">filter_alt_off</mat-icon
+        >{{ 'advisor.clearFilters' | translate }}
+      </button>
+    }
+  </div>
 }

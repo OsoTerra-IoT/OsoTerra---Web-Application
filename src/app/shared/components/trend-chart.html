@@ -14,13 +14,15 @@
     <svg
       viewBox="0 0 800 240"
       role="img"
-      [attr.aria-label]="'chart.accessible' | translate"
+      [attr.aria-label]="
+        (rain().length ? 'chart.accessibleWithRain' : 'chart.accessible') | translate
+      "
       preserveAspectRatio="xMidYMid meet"
     >
       @for (tick of [0, 1, 2, 3, 4]; track tick) {
         <line
           x1="55"
-          x2="775"
+          [attr.x2]="right()"
           [attr.y1]="20 + tick * 45"
           [attr.y2]="20 + tick * 45"
           stroke="#e5e7eb"
@@ -28,6 +30,22 @@
         <text x="4" [attr.y]="25 + tick * 45" fill="#6b7280" font-size="13">
           {{ locale.number((maximum() * (4 - tick)) / 4) }}
         </text>
+        @if (rain().length) {
+          <text [attr.x]="right() + 6" [attr.y]="25 + tick * 45" fill="#1d4ed8" font-size="13">
+            {{ locale.number((rainMaximum() * (4 - tick)) / 4) }}
+          </text>
+        }
+      }
+      @for (bar of rainBars(); track bar.date) {
+        <rect
+          class="rain-bar"
+          [attr.x]="bar.x"
+          [attr.y]="bar.y"
+          [attr.width]="bar.width"
+          [attr.height]="bar.height"
+          [attr.fill]="rainColor"
+          fill-opacity="0.55"
+        />
       }
       @for (item of series(); track item.name; let index = $index) {
         <polyline
@@ -36,6 +54,16 @@
           [attr.stroke]="colors[index % 4]"
           stroke-width="3"
           [attr.stroke-dasharray]="dashes[index % 4]"
+        />
+      }
+      @if (trend()) {
+        <polyline
+          class="trend-line"
+          [attr.points]="trendPoints()"
+          fill="none"
+          [attr.stroke]="trendColor"
+          stroke-width="2"
+          stroke-dasharray="6 4"
         />
       }
       <text x="55" y="229" fill="#6b7280" font-size="13">{{ 'chart.start' | translate }}</text>
@@ -51,13 +79,25 @@
         >
       }
       <span>{{ unit() | translate }}</span>
+      @if (trend()) {
+        <span
+          ><span [style.color]="trendColor" aria-hidden="true">┄</span>
+          {{ 'chart.trendLine' | translate }}</span
+        >
+      }
+      @if (rain().length) {
+        <span class="rain-legend"
+          ><span [style.color]="rainColor" aria-hidden="true">▮</span>
+          {{ 'chart.rain' | translate }}</span
+        >
+      }
     </figcaption>
   </figure>
   <details>
     <summary>{{ 'chart.table' | translate }}</summary>
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" [attr.aria-labelledby]="tableId">
       <table>
-        <caption>
+        <caption [id]="tableId">
           {{
             'chart.accessible' | translate
           }}
@@ -88,6 +128,36 @@
         </tbody>
       </table>
     </div>
+    @if (rain().length) {
+      <div
+        class="table-scroll rain-table"
+        tabindex="0"
+        role="region"
+        [attr.aria-labelledby]="rainTableId"
+      >
+        <table>
+          <caption [id]="rainTableId">
+            {{
+              'chart.rainTable' | translate
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'common.date' | translate }}</th>
+              <th scope="col">{{ 'chart.rain' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (day of rain(); track day.date) {
+              <tr>
+                <td>{{ locale.date(day.date) }}</td>
+                <td>{{ locale.number(day.mm, 1) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
   </details>
 } @else {
   <div class="empty-state">

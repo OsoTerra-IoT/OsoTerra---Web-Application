@@ -26,7 +26,7 @@ describe('MonitoringService over the OsoSense API', () => {
     expect(data.plots()).toHaveLength(0);
     await login('farmer');
     expect(data.plots().map((plot) => plot.name)).toEqual(['Sector Norte', 'La Quebrada']);
-    expect(data.readings('1')).toHaveLength(14);
+    expect(data.readings('1')).toHaveLength(35);
     expect(data.device('1')?.serialNumber).toBe('OT-2401');
     auth.logout();
     expect(data.plots()).toHaveLength(0);

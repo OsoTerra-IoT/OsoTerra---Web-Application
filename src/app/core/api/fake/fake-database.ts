@@ -5,6 +5,7 @@ import {
   CorrectiveActionResource,
   CropResource,
   DeviceResource,
+  FamilyInvitationResource,
   FarmResource,
   PlotResource,
   SalinityAlertResource,
@@ -25,7 +26,13 @@ export const DEMO_ACCOUNTS = {
   farmer3: 'farmer3@osoterra.demo',
   /** Advisor whose invitation to `farmer` is still pending. */
   advisor2: 'advisor2@osoterra.demo',
+  /** Family member of `farmer` who accepted her invitation: reads her plots, read-only. */
+  family: 'family@osoterra.demo',
 } as const;
+/** Days of daily readings seeded per plot. */
+const SEED_DAYS = 35;
+/** Days a family invitation stays open, as in the Backend. */
+export const FAMILY_INVITATION_DAYS = 7;
 
 export interface FakeAccount extends UserAccountResource {
   password: string;
@@ -35,6 +42,8 @@ export type FakeAdvisoryLink = Omit<
   AdvisoryLinkResource,
   'advisorName' | 'advisorEmail' | 'farmerName' | 'farmerEmail'
 >;
+/** Stored family invitation; the API fills the farmer's name when it answers. */
+export type FakeFamilyInvitation = Omit<FamilyInvitationResource, 'farmerName'>;
 export interface FakeResetToken {
   token: string;
   email: string;
@@ -67,6 +76,7 @@ export function localDate(date: Date): string {
 export class FakeDatabase {
   accounts: FakeAccount[] = [];
   advisoryLinks: FakeAdvisoryLink[] = [];
+  familyInvitations: FakeFamilyInvitation[] = [];
   resetTokens: FakeResetToken[] = [];
   plans: SubscriptionPlanResource[] = [];
   subscriptions: SubscriptionResource[] = [];
@@ -167,7 +177,33 @@ export class FakeDatabase {
     const diego = account(DEMO_ACCOUNTS.advisor, 'Diego', 'Torres', 'ADVISOR', 'Huaral', '123456');
     const rosa = account(DEMO_ACCOUNTS.farmer3, 'Rosa', 'Quispe', 'FARMER', 'Barranca');
     const lucia = account(DEMO_ACCOUNTS.advisor2, 'Lucía', 'Vargas', 'ADVISOR', 'Huaura', '654321');
-    db.accounts.push(elena, carla, diego, rosa, lucia);
+    const luis = account(DEMO_ACCOUNTS.family, 'Luis', 'Ramos', 'FARMER', 'Huaral');
+    db.accounts.push(elena, carla, diego, rosa, lucia, luis);
+    // Family access: Elena shared her plots with her son Luis and invited Rosa, who has not
+    // answered yet. Carla's invitation to Rosa expired, for the 410 case.
+    const invitation = (
+      farmerId: number,
+      inviteeEmail: string,
+      status: FakeFamilyInvitation['status'],
+      createdOffsetDays: number,
+    ): FakeFamilyInvitation => {
+      const createdAt = new Date(now.getTime() + createdOffsetDays * 86_400_000);
+      return {
+        id: db.nextId('familyInvitations'),
+        farmerId,
+        inviteeEmail,
+        status,
+        createdAt: localDateTime(createdAt),
+        expiresAt: localDateTime(
+          new Date(createdAt.getTime() + FAMILY_INVITATION_DAYS * 86_400_000),
+        ),
+      };
+    };
+    db.familyInvitations.push(
+      invitation(elena.id, luis.email, 'ACCEPTED', -20),
+      invitation(elena.id, rosa.email, 'PENDING', -2),
+      invitation(carla.id, rosa.email, 'PENDING', -10),
+    );
     for (const farmer of [elena, carla])
       db.advisoryLinks.push({
         id: db.nextId('advisoryLinks'),
@@ -266,15 +302,16 @@ export class FakeDatabase {
       };
       db.devices.push(device);
       const batchId = db.nextId('batches');
-      for (let day = 0; day < 14; day++) {
+      // 35 daily readings: enough history for the salinity trend (30 or more readings).
+      for (let day = 0; day < SEED_DAYS; day++) {
         const temperatureCelsius = +(23 + index + Math.sin(day) * 2).toFixed(1);
         const compensated = +(
           baseConductivity[index] +
-          (day - 13) * 0.02 +
+          (day - (SEED_DAYS - 1)) * 0.02 +
           Math.sin(day) * 0.04
         ).toFixed(2);
         const factor = 1 / (1 + 0.02 * (temperatureCelsius - 25));
-        const capturedAt = at(-(13 - day) * 86_400_000 - 300_000);
+        const capturedAt = at(-(SEED_DAYS - 1 - day) * 86_400_000 - 300_000);
         db.readings.push({
           id: db.nextId('readings'),
           deviceId: device.id,

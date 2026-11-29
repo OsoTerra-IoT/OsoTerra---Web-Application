@@ -53,6 +53,16 @@ export const routes: Routes = [
         loadComponent: () => import('./features/account/account').then((m) => m.Account),
       },
       {
+        path: 'my-family',
+        data: { roles: ['Farmer'], breadcrumb: 'nav.myFamily' },
+        loadComponent: () => import('./features/family/my-family').then((m) => m.MyFamily),
+      },
+      {
+        path: 'family-plots',
+        data: { breadcrumb: 'nav.familyPlots' },
+        loadChildren: () => import('./features/family/family.routes').then((m) => m.FAMILY_ROUTES),
+      },
+      {
         path: 'subscription',
         data: { page: 'subscription', breadcrumb: 'nav.subscription' },
         loadComponent: () => import('./features/account/account').then((m) => m.Account),

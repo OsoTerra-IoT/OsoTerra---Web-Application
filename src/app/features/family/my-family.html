@@ -1,0 +1,96 @@
+<header class="page-header">
+  <div>
+    <h1>{{ 'nav.myFamily' | translate }}</h1>
+    <p class="muted">{{ 'family.hint' | translate }}</p>
+  </div>
+</header>
+<section class="surface form-surface" aria-labelledby="family-invite-title">
+  <form
+    class="stack"
+    [formGroup]="form"
+    #inviteForm="ngForm"
+    (ngSubmit)="invite(inviteForm)"
+    novalidate
+  >
+    <h2 id="family-invite-title">{{ 'family.inviteTitle' | translate }}</h2>
+    <p class="muted">{{ 'family.inviteHint' | translate }}</p>
+    <mat-form-field>
+      <mat-label>{{ 'family.email' | translate }}</mat-label>
+      <input
+        matInput
+        type="email"
+        formControlName="email"
+        name="email"
+        autocomplete="email"
+        inputmode="email"
+      />
+      <mat-error>
+        @if (form.controls.email.hasError('required')) {
+          {{ 'validation.required' | translate }}
+        } @else {
+          {{ 'family.inviteInvalid' | translate }}
+        }
+      </mat-error>
+    </mat-form-field>
+    @if (sentTo()) {
+      <p role="status" class="form-success">
+        <mat-icon aria-hidden="true">check_circle</mat-icon
+        >{{ 'family.inviteSent' | translate: { email: sentTo() } }}
+      </p>
+    }
+    @if (inviteError()) {
+      <p role="alert" class="form-error">{{ inviteError() | translate }}</p>
+    }
+    <div class="button-row">
+      <button mat-flat-button type="submit" [disabled]="sending()">
+        <mat-icon aria-hidden="true">person_add</mat-icon>
+        {{ (sending() ? 'family.inviting' : 'family.invite') | translate }}
+      </button>
+    </div>
+  </form>
+</section>
+<section class="surface form-surface" aria-labelledby="family-sent-title">
+  <h2 id="family-sent-title">{{ 'family.sentTitle' | translate }}</h2>
+  @if (actionError()) {
+    <p role="alert" class="form-error">{{ 'family.actionFailed' | translate }}</p>
+  }
+  @if (family.loadFailed()) {
+    <p role="alert" class="form-error">{{ 'family.loadFailed' | translate }}</p>
+  }
+  <ul class="link-list family-sent">
+    @for (invitation of family.sent(); track invitation.id) {
+      <li>
+        <div>
+          <strong>{{ invitation.inviteeEmail }}</strong>
+          <small class="muted">{{
+            'family.sentOn' | translate: { date: locale.date(invitation.createdAt) }
+          }}</small>
+          @if (invitation.status === 'PENDING') {
+            <small class="muted">{{
+              'family.expiresOn' | translate: { date: locale.date(invitation.expiresAt) }
+            }}</small>
+          }
+        </div>
+        <div class="button-row">
+          <span class="status-pill" [ngClass]="statusClass[invitation.status]">{{
+            'familyStatus.' + invitation.status | translate
+          }}</span>
+          @if (invitation.status === 'PENDING' || invitation.status === 'ACCEPTED') {
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="revoking() === invitation.id"
+              (click)="revoke(invitation)"
+            >
+              <mat-icon aria-hidden="true">person_remove</mat-icon>
+              {{ 'family.revoke' | translate }}
+            </button>
+          }
+        </div>
+      </li>
+    } @empty {
+      <li class="muted">{{ 'family.noSent' | translate }}</li>
+    }
+  </ul>
+</section>
+<app-received-invitations />
