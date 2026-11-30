@@ -140,4 +140,4 @@ No pasa por el Backend ni lleva token. Lo usa `shared/components/plot-history.ts
 
 ## API falsa
 
-Con la configuración `fake-api`, `core/api/fake/fake-api.interceptor.ts` responde en el navegador las mismas rutas con los datos de `fake-database.ts`, sin llamar al Backend.
+Con la configuración `fake-api`, o en una pestaña con el modo de demo activo (`?demo=1`), `core/api/fake/fake-api.interceptor.ts` responde en el navegador las mismas rutas con los datos de `fake-database.ts`, sin llamar al Backend.
