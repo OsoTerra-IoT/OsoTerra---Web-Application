@@ -120,6 +120,11 @@ Con el Backend real (Railway o local) se usan cuentas creadas con el registro de
 - `docs/`: [ADVISOR-HANDOFF.md](docs/ADVISOR-HANDOFF.md), [IMPLEMENTATION.md](docs/IMPLEMENTATION.md)
   y [VALIDATION.md](docs/VALIDATION.md).
 
+## Documentación
+
+La carpeta `docs/` reúne las User Stories con su estado, la arquitectura, el mapa de rutas,
+los endpoints que se consumen y el diseño UX. El índice está en [docs/README.md](docs/README.md).
+
 ## Convenciones
 
 GitFlow (`main`, `develop`, `feature/*`) y Conventional Commits con scope, por ejemplo

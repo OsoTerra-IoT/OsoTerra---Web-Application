@@ -1,10 +1,10 @@
-# Implementaci?n de OsoTerra IoT
+# Implementación de OsoTerra IoT
 
-> Referencia de la implementaci?n inicial. El layout, las rutas y las pantallas del Asesor fueron separados despu?s; consultar [ADVISOR-HANDOFF.md](ADVISOR-HANDOFF.md) para la estructura vigente de esa ?rea. El Productor se conserva.
+> Referencia de la implementación inicial. El layout, las rutas y las pantallas del Asesor fueron separados después; consultar [ADVISOR-HANDOFF.md](ADVISOR-HANDOFF.md) para la estructura vigente de esa área. El Productor se conserva.
 
 ## 1. Crear desde cero en el Escritorio
 
-Estos comandos reproducen la inicializaci?n. No ejecutarlos sobre la carpeta ya creada.
+Estos comandos reproducen la inicialización. No ejecutarlos sobre la carpeta ya creada.
 
 ### Windows PowerShell
 
@@ -17,13 +17,13 @@ npm install @ngx-translate/core @ngx-translate/http-loader jspdf @fontsource/mat
 npm start -- --host 127.0.0.1 --port 4200
 ```
 
-Si Angular CLI est? instalado globalmente, el comando equivalente solicitado es:
+Si Angular CLI está instalado globalmente, el comando equivalente solicitado es:
 
 ```powershell
 ng new osoterra-web-app --routing --style=scss --ssr=false
 ```
 
-En PowerShell, se puede usar npm.cmd o npx.cmd cuando la pol?tica de ejecuci?n impide los wrappers .ps1.
+En PowerShell, se puede usar npm.cmd o npx.cmd cuando la política de ejecución impide los wrappers .ps1.
 
 ### Linux / macOS
 
@@ -36,127 +36,127 @@ npm install @ngx-translate/core @ngx-translate/http-loader jspdf @fontsource/mat
 npm start -- --host 127.0.0.1 --port 4200
 ```
 
-En el proyecto entregado, package-lock.json fija las versiones efectivas. Usar npm ci para reproducirlas. La inicializaci?n genera el scaffold; las implementaciones espec?ficas descritas debajo ya est?n escritas en este repositorio.
+En el proyecto entregado, package-lock.json fija las versiones efectivas. Usar npm ci para reproducirlas. La inicialización genera el scaffold; las implementaciones específicas descritas debajo ya están escritas en este repositorio.
 
 ## 2. Arquitectura y estructura completa
 
-- core: modelos del dominio, servicios singleton, autenticaci?n, permisos, idioma y layout.
-- shared: componentes de idioma, salinidad y gr?ficas reutilizados en varias funcionalidades.
+- core: modelos del dominio, servicios singleton, autenticación, permisos, idioma y layout.
+- shared: componentes de idioma, salinidad y gráficas reutilizados en varias funcionalidades.
 - features: rutas y componentes standalone cargados por funcionalidad.
-- public/i18n/en.json y es.json: todos los textos visibles de las plantillas; se usan claves tambi?n para ARIA y validaciones.
+- public/i18n/en.json y es.json: todos los textos visibles de las plantillas; se usan claves también para ARIA y validaciones.
 - src/styles.scss: tema SCSS de Material 3 y estilos responsivos de OsoTerra.
-- scripts/check-i18n.mjs: verificaci?n de claves, par?metros y textos de plantilla.
+- scripts/check-i18n.mjs: verificación de claves, parámetros y textos de plantilla.
 
 ```text
 src/app/
-??? core
-?   ??? auth
-?   ?   ??? auth.guard.ts
-?   ?   ??? auth.service.spec.ts
-?   ?   ??? auth.service.ts
-?   ??? data
-?   ?   ??? demo-data.ts
-?   ?   ??? monitoring.service.spec.ts
-?   ?   ??? monitoring.service.ts
-?   ??? i18n
-?   ?   ??? locale.service.ts
-?   ??? layout
-?   ?   ??? app-layout.html
-?   ?   ??? app-layout.ts
-?   ?   ??? navigation.ts
-?   ??? models
-?   ?   ??? crop.model.ts
-?   ?   ??? device.model.ts
-?   ?   ??? index.ts
-?   ?   ??? plot.model.ts
-?   ?   ??? salinity-alert.model.ts
-?   ?   ??? soil-reading.model.ts
-?   ?   ??? user.model.ts
-?   ??? webmcp
-?       ??? plot-tools.service.ts
-??? features
-?   ??? account
-?   ?   ??? account.html
-?   ?   ??? account.ts
-?   ??? advisor
-?   ?   ??? calibration
-?   ?   ?   ??? calibration.html
-?   ?   ?   ??? calibration.ts
-?   ?   ??? clients
-?   ?   ?   ??? clients.html
-?   ?   ?   ??? clients.ts
-?   ?   ??? comparison
-?   ?   ?   ??? comparison.html
-?   ?   ?   ??? comparison.ts
-?   ?   ??? reports
-?   ?   ?   ??? reports.html
-?   ?   ?   ??? reports.ts
-?   ?   ??? advisor.routes.ts
-?   ??? alerts
-?   ?   ??? alerts-center.html
-?   ?   ??? alerts-center.ts
-?   ?   ??? corrective-action-dialog.html
-?   ?   ??? corrective-action-dialog.ts
-?   ??? auth
-?   ?   ??? login
-?   ?   ?   ??? login.html
-?   ?   ?   ??? login.ts
-?   ?   ??? password
-?   ?   ?   ??? password.html
-?   ?   ?   ??? password.ts
-?   ?   ??? registration
-?   ?   ?   ??? registration.html
-?   ?   ?   ??? registration.ts
-?   ?   ??? role-selection
-?   ?   ?   ??? role-selection.html
-?   ?   ?   ??? role-selection.ts
-?   ?   ??? terms
-?   ?   ?   ??? terms.html
-?   ?   ?   ??? terms.ts
-?   ?   ??? auth-frame.html
-?   ?   ??? auth-frame.ts
-?   ?   ??? auth.routes.ts
-?   ??? dashboard
-?   ?   ??? dashboard.html
-?   ?   ??? dashboard.ts
-?   ??? devices
-?   ?   ??? devices.html
-?   ?   ??? devices.ts
-?   ??? plots
-?       ??? farm-form
-?       ?   ??? farm-form.html
-?       ?   ??? farm-form.ts
-?       ??? plot-detail
-?       ?   ??? plot-detail.html
-?       ?   ??? plot-detail.ts
-?       ??? plot-form
-?       ?   ??? plot-form.html
-?       ?   ??? plot-form.ts
-?       ??? plot-list
-?       ?   ??? plot-list.html
-?       ?   ??? plot-list.ts
-?       ??? plots.routes.ts
-??? shared
-?   ??? components
-?   ?   ??? language-switcher.html
-?   ?   ??? language-switcher.ts
-?   ?   ??? salinity-status.html
-?   ?   ??? salinity-status.spec.ts
-?   ?   ??? salinity-status.ts
-?   ?   ??? trend-chart.html
-?   ?   ??? trend-chart.ts
-?   ??? ui-imports.ts
-??? app.config.ts
-??? app.html
-??? app.routes.ts
-??? app.scss
-??? app.spec.ts
-??? app.ts
+├── core
+│   ├── auth
+│   │   ├── auth.guard.ts
+│   │   ├── auth.service.spec.ts
+│   │   └── auth.service.ts
+│   ├── data
+│   │   ├── demo-data.ts
+│   │   ├── monitoring.service.spec.ts
+│   │   └── monitoring.service.ts
+│   ├── i18n
+│   │   └── locale.service.ts
+│   ├── layout
+│   │   ├── app-layout.html
+│   │   ├── app-layout.ts
+│   │   └── navigation.ts
+│   ├── models
+│   │   ├── crop.model.ts
+│   │   ├── device.model.ts
+│   │   ├── index.ts
+│   │   ├── plot.model.ts
+│   │   ├── salinity-alert.model.ts
+│   │   ├── soil-reading.model.ts
+│   │   └── user.model.ts
+│   └── webmcp
+│       └── plot-tools.service.ts
+├── features
+│   ├── account
+│   │   ├── account.html
+│   │   └── account.ts
+│   ├── advisor
+│   │   ├── calibration
+│   │   │   ├── calibration.html
+│   │   │   └── calibration.ts
+│   │   ├── clients
+│   │   │   ├── clients.html
+│   │   │   └── clients.ts
+│   │   ├── comparison
+│   │   │   ├── comparison.html
+│   │   │   └── comparison.ts
+│   │   ├── reports
+│   │   │   ├── reports.html
+│   │   │   └── reports.ts
+│   │   └── advisor.routes.ts
+│   ├── alerts
+│   │   ├── alerts-center.html
+│   │   ├── alerts-center.ts
+│   │   ├── corrective-action-dialog.html
+│   │   └── corrective-action-dialog.ts
+│   ├── auth
+│   │   ├── login
+│   │   │   ├── login.html
+│   │   │   └── login.ts
+│   │   ├── password
+│   │   │   ├── password.html
+│   │   │   └── password.ts
+│   │   ├── registration
+│   │   │   ├── registration.html
+│   │   │   └── registration.ts
+│   │   ├── role-selection
+│   │   │   ├── role-selection.html
+│   │   │   └── role-selection.ts
+│   │   ├── terms
+│   │   │   ├── terms.html
+│   │   │   └── terms.ts
+│   │   ├── auth-frame.html
+│   │   ├── auth-frame.ts
+│   │   └── auth.routes.ts
+│   ├── dashboard
+│   │   ├── dashboard.html
+│   │   └── dashboard.ts
+│   ├── devices
+│   │   ├── devices.html
+│   │   └── devices.ts
+│   └── plots
+│       ├── farm-form
+│       │   ├── farm-form.html
+│       │   └── farm-form.ts
+│       ├── plot-detail
+│       │   ├── plot-detail.html
+│       │   └── plot-detail.ts
+│       ├── plot-form
+│       │   ├── plot-form.html
+│       │   └── plot-form.ts
+│       ├── plot-list
+│       │   ├── plot-list.html
+│       │   └── plot-list.ts
+│       └── plots.routes.ts
+├── shared
+│   ├── components
+│   │   ├── language-switcher.html
+│   │   ├── language-switcher.ts
+│   │   ├── salinity-status.html
+│   │   ├── salinity-status.spec.ts
+│   │   ├── salinity-status.ts
+│   │   ├── trend-chart.html
+│   │   └── trend-chart.ts
+│   └── ui-imports.ts
+├── app.config.ts
+├── app.html
+├── app.routes.ts
+├── app.scss
+├── app.spec.ts
+└── app.ts
 ```
 
 ## 3. Modelos e interfaces principales
 
-Los tipos de rol y locale son uniones cerradas. User es una uni?n discriminada: cipNumber es obligatorio solamente en Advisor. Las marcas de tiempo usan ISO 8601; unidades y base de conductividad son expl?citas.
+Los tipos de rol y locale son uniones cerradas. User es una unión discriminada: cipNumber es obligatorio solamente en Advisor. Las marcas de tiempo usan ISO 8601; unidades y base de conductividad son explícitas.
 
 ### core/models/user.model.ts
 
@@ -303,9 +303,9 @@ export interface SalinityAlert {
 }
 ```
 
-## 4. Autenticaci?n mock y guards
+## 4. Autenticación mock y guards
 
-El servicio no usa un backend ni persiste contrase?as. Login valida credenciales de demostraci?n, register aplica las reglas del formulario y los tokens de recuperaci?n tienen caducidad y un solo uso. El estado se expresa con signals.
+El servicio no usa un backend ni persiste contraseñas. Login valida credenciales de demostración, register aplica las reglas del formulario y los tokens de recuperación tienen caducidad y un solo uso. El estado se expresa con signals.
 
 ### core/auth/auth.service.ts
 
@@ -520,28 +520,28 @@ export const routes: Routes = [
 ];
 ```
 
-### C?mo se aplica la autorizaci?n
+### Cómo se aplica la autorización
 
 1. authGuard protege el layout /app y conserva la ruta interna de retorno al login.
 2. roleGuard se ejecuta al navegar por las rutas hijas; compara data.roles y devuelve UrlTree para redirigir.
 3. NAVIGATION filtra enlaces con los mismos roles. Ocultar enlaces no sustituye al guard.
 4. MonitoringService limita lecturas, parcelas, dispositivos y mutaciones a las parcelas propias o asignadas.
-5. Cualquier API real debe repetir la autorizaci?n en servidor; esta entrega implementa solamente el mock de frontend.
+5. Cualquier API real debe repetir la autorización en servidor; esta entrega implementa solamente el mock de frontend.
 
 ## 5. Flujos para revisar
 
-- Entrar como Productor: dos parcelas, salinidad cualitativa y valores num?ricos plegados.
+- Entrar como Productor: dos parcelas, salinidad cualitativa y valores numéricos plegados.
 - Crear una finca y parcela: la nueva parcela aparece sin lecturas, sin inventar medidas.
-- Abrir /app/advisor/reports con rol Productor: redirecci?n a Inicio.
-- Reconocer una alerta, registrar una inspecci?n y resolverla: cambia el estado y el contador.
-- Entrar como Asesor: cuatro parcelas, valores num?ricos y umbrales ECe con fuente.
-- Comparar de 2 a 4 parcelas, alternar la m?trica y desplegar la tabla accesible.
-- Seleccionar parcelas en Reportes y exportar el PDF con serie, variaci?n, alertas y acciones.
+- Abrir /app/advisor/reports con rol Productor: redirección a Inicio.
+- Reconocer una alerta, registrar una inspección y resolverla: cambia el estado y el contador.
+- Entrar como Asesor: cuatro parcelas, valores numéricos y umbrales ECe con fuente.
+- Comparar de 2 a 4 parcelas, alternar la métrica y desplegar la tabla accesible.
+- Seleccionar parcelas en Reportes y exportar el PDF con serie, variación, alertas y acciones.
 - Cambiar a ES: textos, formatos y atributo lang se actualizan; el idioma se recuerda al recargar.
 
-## 6. L?mites y validaci?n
+## 6. Límites y validación
 
-Consultar README.md para alcance del mock, calibraci?n de un punto, bandas de severidad de demostraci?n y revisi?n de accesibilidad pendiente. No se implementaron backend, correo real, facturaci?n ni integraci?n f?sica de sensores.
+Consultar README.md para alcance del mock, calibración de un punto, bandas de severidad de demostración y revisión de accesibilidad pendiente. No se implementaron backend, correo real, facturación ni integración física de sensores.
 
 ```powershell
 npm run check:i18n
