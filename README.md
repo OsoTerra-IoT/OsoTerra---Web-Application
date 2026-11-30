@@ -13,7 +13,7 @@ Angular Material, ngx-translate (español e inglés) y Vitest.
 
 ```bash
 npm ci
-npm start                                 # contra el Backend en Railway (configuración por defecto)
+npm start                                 # contra el Backend en Render (configuración por defecto)
 npx ng serve --configuration fake-api     # sin Backend: API falsa en el navegador, con datos de demo
 npx ng serve --configuration local-api    # contra un Backend local en http://localhost:8080/api/v1
 ```
@@ -108,7 +108,7 @@ Solo existen con la API falsa (`--configuration fake-api`, o las pruebas). Contr
 En **Mi familia** `farmer` tiene una invitación aceptada (Luis) y otra pendiente (Rosa, `farmer3`).
 `farmer3` también tiene una invitación vencida de `farmer2` (el Backend responde `410`).
 
-Con el Backend real (Railway o local) se usan cuentas creadas con el registro de la app.
+Con el Backend real (Render o local) se usan cuentas creadas con el registro de la app.
 
 ## Estructura
 
