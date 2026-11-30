@@ -543,7 +543,7 @@ Como productor deseo consultar el histórico de mediciones de una parcela para c
 Como asesor técnico deseo visualizar la tendencia de salinidad de una parcela para anticipar su evolución.
 
 - **Estado:** Implementada
-- **Dónde está:** `core/data/salinity-trend.ts`, `shared/components/plot-history`
+- **Dónde está:** `core/data/salinity-trend.ts`, `shared/components/trend-chart.ts`, `shared/components/plot-history.ts`
 
 **Criterios de aceptación**
 
@@ -825,7 +825,7 @@ Como asesor técnico deseo exportar el reporte en PDF para compartirlo con mi cl
 Como asesor técnico deseo ver la precipitación junto con las lecturas de la parcela para interpretar las variaciones de salinidad.
 
 - **Estado:** Implementada
-- **Dónde está:** `shared/components/plot-history.ts`, `core/api/weather.api.ts` (Open-Meteo)
+- **Dónde está:** `shared/components/plot-history.ts` (detalle de parcela del asesor y del familiar), `shared/components/trend-chart.ts`, `core/api/weather.api.ts` (Open-Meteo)
 
 **Criterios de aceptación**
 
